@@ -307,8 +307,65 @@ if persona:
     # Evaluation Section
 
     st.subheader("📊 Session Evaluation")
+    
 
     if st.button("Generate Evaluation"):
+        conversation = list(
+            chat_sessions.find(
+                {
+                    "session_id": st.session_state.session_id
+                }
+            )
+        )
+
+        transcript = ""
+
+        for msg in conversation:
+
+            transcript += (
+                f"{msg['speaker']}: "
+                f"{msg['message']}\n"
+            )
+            evaluation_prompt = f"""
+            You are an expert sales trainer.
+
+            Evaluate this sales conversation.
+
+            Conversation:
+
+            {transcript}
+
+            Give:
+
+            1. Communication Score (0-100)
+            2. Confidence Score (0-100)
+            3. Objection Handling Score (0-100)
+            4. Overall Score (0-100)
+
+            Also provide:
+
+            Strengths
+            Weaknesses
+            Recommendations
+
+            Return in this format:
+
+            Communication: XX
+            Confidence: XX
+            Objection Handling: XX
+            Overall: XX
+
+            Strengths:
+            ...
+
+            Weaknesses:
+            ...
+
+            Recommendations:
+            ...
+            """
+
+
 
         messages = list(
             chat_sessions.find(
@@ -366,6 +423,25 @@ RECOMMENDATIONS:
 - point 2
 {transcript}
 """
+        evaluation_response = ollama.chat(
+            model="qwen2.5:3b",
+            messages=[
+                {
+                    "role": "user",
+                    "content": evaluation_prompt
+                }
+            ]
+        )
+        evaluation_text = (
+            evaluation_response["message"]["content"]
+        )
+        st.subheader(
+            "Session Evaluation"
+        )
+
+        st.markdown(
+            evaluation_text
+        )
 
         with st.spinner("Generating Evaluation..."):
 
