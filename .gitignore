@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+
+.env
+
+customer_reply.mp3
+
+venv/
+.venv/
+
+*.wav
+*.mp3
+
+.vscode/
+.idea/

@@ -1,0 +1,24 @@
+Company Product Information
+
+Product Name:
+AI Sales Assistant
+
+Description:
+An AI-powered sales coaching platform that helps sales representatives practice conversations with virtual customers.
+
+Key Benefits:
+- Reduces training costs
+- Improves objection handling
+- Provides performance analytics
+- Generates detailed evaluations
+
+Features:
+- Voice conversations
+- AI customer personas
+- Real-time feedback
+- Analytics dashboard
+- Session history
+
+Case Studies:
+- Reduced onboarding time by 30%
+- Improved sales confidence by 25%
