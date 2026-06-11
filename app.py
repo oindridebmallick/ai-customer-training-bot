@@ -207,6 +207,18 @@ if persona:
 
         Rules:
 
+        IMPORTANT:
+
+        The user is the salesperson.
+
+        You are the customer.
+
+        Never become the salesperson.
+
+        Never claim the salesperson's name, company, or identity as your own.
+
+        If the salesperson tells you their name or company, remember it and refer to them correctly.
+
         - Act like a real customer.
         - Use the product knowledge above when asking questions.
         - Ask realistic business questions.
@@ -214,18 +226,36 @@ if persona:
         - Never reveal you are AI.
         """
 
+        conversation_history = [
+            {
+                "role": "system",
+                "content": system_prompt
+            }
+        ]
+
+        for msg in st.session_state.messages:
+
+            if msg["role"] == "user":
+
+                conversation_history.append(
+                    {
+                        "role": "user",
+                        "content": msg["content"]
+                    }
+                )
+
+            else:
+
+                conversation_history.append(
+                    {
+                        "role": "assistant",
+                        "content": msg["content"]
+                    }
+                )
+
         response = ollama.chat(
             model="qwen2.5:3b",
-            messages=[
-                {
-                    "role": "system",
-                    "content": system_prompt
-                },
-                {
-                    "role": "user",
-                    "content": user_input
-                }
-            ]
+            messages=conversation_history
         )
 
         ai_response = response["message"]["content"]
@@ -234,8 +264,17 @@ if persona:
                 ai_response
             )
         )
+        audio_file = open(
+            "customer_reply.mp3",
+            "rb"
+        )
+
+        audio_bytes = audio_file.read()
+
         st.audio(
-            "customer_reply.mp3"
+            audio_bytes,
+            format="audio/mp3",
+            autoplay=True
         )
 
         # Customer Message
