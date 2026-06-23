@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Enabled Sales Role-play</title>
+  <meta name="description" content="Practice sales conversations with AI-powered coaching and real-time feedback." />
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- Lucide icons (CDN) -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+
+<!-- ── Top Nav ─────────────────────────────────────────────── -->
+<nav class="topnav">
+  <div class="topnav-left">
+    <div class="topnav-search">
+      <i data-lucide="search" width="14" height="14"></i>
+      <input type="text" placeholder="Search deals, contacts, companies..." />
+      <span style="font-size:.72rem;color:var(--gray-400);margin-left:auto;white-space:nowrap;">⌘ K</span>
+    </div>
+  </div>
+  <div class="topnav-right">
+    <div class="topnav-lang">
+      <i data-lucide="globe" width="14" height="14"></i>
+      GA English
+    </div>
+    <button class="topnav-bell" title="Notifications">
+      <i data-lucide="bell" width="16" height="16"></i>
+    </button>
+    <div class="topnav-avatar" title="Profile">OD</div>
+  </div>
+</nav>
+
+<!-- ── Page Header ─────────────────────────────────────────── -->
+<div class="page-header">
+  <div class="page-title-wrap">
+    <div class="page-icon">
+      <i data-lucide="brain-circuit" width="22" height="22"></i>
+    </div>
+    <h1 class="page-title">AI Enabled Sales Role-play</h1>
+  </div>
+  <p class="page-subtitle">Practice sales conversations with AI-powered coaching</p>
+</div>
+
+<main>
+  <!-- ── Stat Cards ─────────────────────────────────────────── -->
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-icon blue"><i data-lucide="layers" width="20" height="20"></i></div>
+      <div>
+        <div class="stat-value" id="stat-sessions">—</div>
+        <div class="stat-label">Total Sessions</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green"><i data-lucide="trophy" width="20" height="20"></i></div>
+      <div>
+        <div class="stat-value" id="stat-avg">—</div>
+        <div class="stat-label">Avg Score</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon orange"><i data-lucide="clock" width="20" height="20"></i></div>
+      <div>
+        <div class="stat-value" id="stat-time">—</div>
+        <div class="stat-label">Practice Time</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon teal"><i data-lucide="trending-up" width="20" height="20"></i></div>
+      <div>
+        <div class="stat-value" id="stat-improvement">—</div>
+        <div class="stat-label">Improvement</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Tabs ────────────────────────────────────────────────── -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="scenarios" id="tab-scenarios">Practice Scenarios</button>
+    <button class="tab-btn" data-tab="history" id="tab-history">Session History</button>
+    <button class="tab-btn" data-tab="leaderboard" id="tab-leaderboard">Leaderboard</button>
+  </div>
+
+  <!-- ── Practice Scenarios Tab ─────────────────────────────── -->
+  <div class="tab-pane active" id="pane-scenarios">
+    <div class="scenarios-toolbar">
+      <button class="btn btn-primary" id="btn-create-scenario">
+        <i data-lucide="plus" width="16" height="16"></i>
+        Create Scenario
+      </button>
+    </div>
+    <div class="scenario-grid" id="scenario-grid">
+      <!-- cards injected by JS -->
+    </div>
+    <div class="empty-state" id="scenarios-empty" style="display:none;">
+      <i data-lucide="folder-open" width="48" height="48"></i>
+      <p>No scenarios yet. Create your first one!</p>
+    </div>
+  </div>
+
+  <!-- ── Session History Tab ────────────────────────────────── -->
+  <div class="tab-pane" id="pane-history">
+    <table class="history-table" id="history-table">
+      <thead>
+        <tr>
+          <th>Session ID</th>
+          <th>Persona</th>
+          <th>Score</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody id="history-tbody">
+        <!-- rows injected by JS -->
+      </tbody>
+    </table>
+    <div class="empty-state" id="history-empty" style="display:none;">
+      <i data-lucide="history" width="48" height="48"></i>
+      <p>No sessions recorded yet.</p>
+    </div>
+  </div>
+
+  <!-- ── Leaderboard Tab ────────────────────────────────────── -->
+  <div class="tab-pane" id="pane-leaderboard">
+    <div class="leaderboard-list" id="leaderboard-list">
+      <!-- items injected by JS -->
+    </div>
+    <div class="empty-state" id="lb-empty" style="display:none;">
+      <i data-lucide="medal" width="48" height="48"></i>
+      <p>Complete some sessions to see the leaderboard!</p>
+    </div>
+  </div>
+</main>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CREATE / EDIT SCENARIO MODAL (slide-in from right)
+═══════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="scenario-modal">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">Create Scenario</span>
+      <button class="btn-icon" id="modal-close" title="Close">
+        <i data-lucide="x" width="16" height="16"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Title -->
+      <div>
+        <label class="form-label">Title <span class="req">*</span></label>
+        <input id="sc-title" class="form-input" type="text" placeholder="e.g., Discovery Call Practice" />
+      </div>
+
+      <!-- Description -->
+      <div>
+        <label class="form-label">Description <span class="req">*</span></label>
+        <textarea id="sc-desc" class="form-textarea" placeholder="Describe the scenario and objectives..."></textarea>
+      </div>
+
+      <!-- Difficulty + Duration -->
+      <div class="form-row">
+        <div>
+          <label class="form-label">Difficulty</label>
+          <select id="sc-difficulty" class="form-select">
+            <option value="beginner">Beginner</option>
+            <option value="intermediate" selected>Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Duration</label>
+          <select id="sc-duration" class="form-select">
+            <option value="5">5 min</option>
+            <option value="10">10 min</option>
+            <option value="15" selected>15 min</option>
+            <option value="20">20 min</option>
+            <option value="30">30 min</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Category -->
+      <div>
+        <label class="form-label">Category</label>
+        <select id="sc-category" class="form-select">
+          <option>Discovery</option>
+          <option>Objection Handling</option>
+          <option>Closing</option>
+          <option>Negotiation</option>
+          <option>Follow-up</option>
+          <option>Demo</option>
+        </select>
+      </div>
+
+      <!-- Skills -->
+      <div>
+        <label class="form-label">Skills</label>
+        <input id="sc-skills" class="form-input" type="text" placeholder="Enter skills separated by commas" />
+      </div>
+
+      <!-- Personas -->
+      <div>
+        <div class="personas-header">
+          <span class="form-section-label">Personas</span>
+          <button class="btn btn-ghost" id="btn-add-persona" style="padding:5px 10px;font-size:.75rem;">
+            <i data-lucide="user-plus" width="13" height="13"></i> Add Persona
+          </button>
+        </div>
+        <p style="font-size:.76rem;color:var(--gray-400);margin-top:4px;margin-bottom:6px;">
+          Define AI personas for this scenario. Each persona represents a character the AI will play.
+        </p>
+        <div id="personas-list">
+          <!-- persona items injected by JS -->
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="modal-cancel">Cancel</button>
+      <button class="btn btn-primary" id="modal-save">
+        <i data-lucide="save" width="14" height="14"></i>
+        Save Scenario
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Delete Dialog -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal-panel" style="width:380px;height:auto;max-height:260px;margin-top:28vh;">
+    <div class="modal-header"><span class="modal-title">Delete Scenario</span></div>
+    <div class="modal-body" style="flex:unset;">
+      <p style="font-size:.85rem;color:var(--gray-600);">Are you sure you want to delete <strong id="delete-name"></strong>? This action cannot be undone.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="delete-cancel">Cancel</button>
+      <button class="btn btn-danger" id="delete-confirm">
+        <i data-lucide="trash-2" width="14" height="14"></i> Delete
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/dashboard.js"></script>
+<script> lucide.createIcons(); </script>
+</body>
+</html>
