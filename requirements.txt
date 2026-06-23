@@ -1,0 +1,9 @@
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pymongo==4.8.0
+motor==3.5.1
+edge-tts==6.1.12
+ollama==0.3.3
+python-dotenv==1.0.1
+pydantic==2.8.2
+aiofiles==24.1.0

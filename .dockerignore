@@ -1,0 +1,53 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Virtual environments
+venv/
+env/
+.env
+*.env
+
+# Test files
+quick_test.py
+test_qwen.py
+transcribe_test.py
+voice_test.py
+whisper_test.py
+
+# Generated audio/video files
+*.mp3
+*.mp4
+*.wav
+
+# PDFs
+*.pdf
+
+# Logs
+*.log
+
+# Git
+.git/
+.gitignore
+
+# Old/backup files
+app_old.py
+app.py
+dashboard.py
+history.py
+persona_chat.py
+db.py
+
+# Frontend (served separately)
+frontend/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

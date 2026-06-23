@@ -1,0 +1,82 @@
+# ==============================================================
+# Cloud Build configuration for AI Customer Training Bot
+# Builds image, pushes to Artifact Registry, deploys to Cloud Run
+# ==============================================================
+#
+# USAGE (after manager gives you access):
+#   gcloud builds submit --config cloudbuild.yaml \
+#     --substitutions=_PROJECT_ID=YOUR_PROJECT_ID,_REGION=us-central1,_MONGO_URI="your-atlas-uri"
+#
+# ==============================================================
+
+substitutions:
+  _PROJECT_ID: "YOUR_PROJECT_ID"          # Replace with actual GCP Project ID
+  _REGION: "us-central1"                  # Cloud Run region (best GPU availability)
+  _REPO: "ai-customer"                    # Artifact Registry repository name
+  _SERVICE: "ai-customer-api"             # Cloud Run service name
+  _IMAGE: "${_REGION}-docker.pkg.dev/${_PROJECT_ID}/${_REPO}/api"
+  _MONGO_URI: "YOUR_MONGODB_ATLAS_URI"    # MongoDB Atlas connection string
+  _DB_NAME: "ai_customer_training"
+
+steps:
+  # ── Step 1: Build the Docker image ──────────────────────────
+  - name: "gcr.io/cloud-builders/docker"
+    id: "build-image"
+    args:
+      - build
+      - "--tag=${_IMAGE}:latest"
+      - "--tag=${_IMAGE}:$BUILD_ID"
+      - "--cache-from=${_IMAGE}:latest"
+      - "."
+    timeout: "1800s"   # 30 min — model download is large
+
+  # ── Step 2: Push image to Artifact Registry ──────────────────
+  - name: "gcr.io/cloud-builders/docker"
+    id: "push-image"
+    args:
+      - push
+      - "--all-tags"
+      - "${_IMAGE}"
+    waitFor:
+      - "build-image"
+
+  # ── Step 3: Deploy to Cloud Run with GPU ─────────────────────
+  - name: "gcr.io/google.com/cloudsdktool/cloud-sdk"
+    id: "deploy-cloudrun"
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - "${_SERVICE}"
+      - "--image=${_IMAGE}:latest"
+      - "--region=${_REGION}"
+      - "--platform=managed"
+      # GPU config
+      - "--gpu=1"
+      - "--gpu-type=nvidia-l4"
+      # Resources (L4 needs enough RAM for model + app)
+      - "--memory=16Gi"
+      - "--cpu=4"
+      # Scaling
+      - "--min-instances=0"            # Scale to zero when idle (cost saving)
+      - "--max-instances=3"            # Max 3 GPU instances
+      - "--concurrency=1"              # 1 request per instance (LLM is memory-bound)
+      # Timeouts
+      - "--timeout=300"                # 5 min per request (for long LLM responses)
+      - "--startup-cpu-boost"          # Extra CPU during startup
+      # Networking
+      - "--port=8080"
+      - "--allow-unauthenticated"      # Public API (restrict later with API key if needed)
+      # Environment variables
+      - "--set-env-vars=DB_NAME=${_DB_NAME}"
+      - "--set-env-vars=MONGO_URI=${_MONGO_URI}"
+    waitFor:
+      - "push-image"
+
+images:
+  - "${_IMAGE}:latest"
+  - "${_IMAGE}:$BUILD_ID"
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: "E2_HIGHCPU_8"    # Faster build machine
